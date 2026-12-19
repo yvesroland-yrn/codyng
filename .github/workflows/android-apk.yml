@@ -1,0 +1,68 @@
+# Construit l'APK Android de CODYNG et le publie dans la release GitHub
+# « apk-latest » (Releases du dépôt → app-release.apk), téléchargeable
+# directement depuis le téléphone.
+name: APK Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Adresse de l'API"
+        default: "https://codyng.vercel.app/api/v1"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      API_BASE_URL: ${{ github.event.inputs.api_base_url || 'https://codyng.vercel.app/api/v1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter test
+
+      # Sans clé de signature (android/key.properties absent), l'APK est signé
+      # avec la clé de débogage : installable, mais pas publiable sur le Play Store.
+      - name: Construire l'APK
+        run: flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+
+      - name: Publier dans la release apk-latest
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp mobile/build/app/outputs/flutter-apk/app-release.apk codyng.apk
+          NOTES="APK construit depuis ${GITHUB_SHA::7}. API : ${API_BASE_URL}"
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest codyng.apk --clobber
+            gh release edit apk-latest --notes "$NOTES"
+          else
+            gh release create apk-latest codyng.apk --title "CODYNG – APK Android" --notes "$NOTES"
+          fi
