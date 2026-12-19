@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ class PrivacyService
             'customers' => $user->customers()->withTrashed()->get()->toArray(),
             'sales' => $user->sales()->with('items')->get()->toArray(),
             'campaigns' => $user->campaigns()->withTrashed()->with('products:id,name')->get()->toArray(),
-            'messages' => \App\Models\Message::where('user_id', $user->id)->get()->toArray(),
+            'messages' => Message::where('user_id', $user->id)->get()->toArray(),
             'ai_conversations' => $user->aiConversations()->with('messages')->get()->toArray(),
         ];
     }
@@ -43,7 +44,7 @@ class PrivacyService
             $user->deviceTokens()->delete();
             $user->prospects()->withTrashed()->get()->each->forceDelete();
             $user->aiConversations()->delete();
-            \App\Models\Message::where('user_id', $user->id)->delete();
+            Message::where('user_id', $user->id)->delete();
             $user->forceFill([
                 'name' => 'Compte supprimé',
                 'email' => "deleted-{$user->id}@codyng.invalid",

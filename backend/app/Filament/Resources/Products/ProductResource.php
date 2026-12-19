@@ -76,7 +76,7 @@ class ProductResource extends Resource
                     TextInput::make('price')->label('Prix (FCFA)')->numeric()->minValue(0)->suffix('FCFA')
                         ->helperText('Laisser vide si le prix officiel n\'est pas connu.'),
                     Toggle::make('is_available')->label('Disponible')->default(true)->inline(false),
-                    FileUpload::make('image_path')->label('Image')->image()->disk('public')->directory('products')
+                    FileUpload::make('image_path')->label('Image')->image()->disk(config('codyng.media_disk'))->directory('products')
                         ->maxSize(2048)->columnSpanFull(),
                 ]),
             Section::make('Contenu commercial')
@@ -97,7 +97,7 @@ class ProductResource extends Resource
     {
         return $schema->components([
             Section::make()->columns(3)->schema([
-                ImageEntry::make('image_path')->label('Image')->disk('public')->placeholder('Aucune image'),
+                ImageEntry::make('image_path')->label('Image')->disk(config('codyng.media_disk'))->placeholder('Aucune image'),
                 TextEntry::make('name')->label('Nom'),
                 TextEntry::make('reference')->label('Référence'),
                 TextEntry::make('category.name')->label('Catégorie'),
@@ -122,7 +122,7 @@ class ProductResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with('category'))
             ->defaultSort('name')
             ->columns([
-                ImageColumn::make('image_path')->label('')->disk('public')->square()->size(40),
+                ImageColumn::make('image_path')->label('')->disk(config('codyng.media_disk'))->square()->size(40),
                 TextColumn::make('name')->label('Nom')->searchable()->sortable()
                     ->description(fn (Product $record) => $record->format),
                 TextColumn::make('reference')->label('Réf.')->searchable()->sortable(),

@@ -5,6 +5,7 @@ namespace App\Ai\Tools;
 use App\Models\User;
 use App\Services\DashboardService;
 use App\Services\ReportService;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class GetDashboardStatsTool extends AgentTool
@@ -40,7 +41,7 @@ class GetDashboardStatsTool extends AgentTool
     public function execute(User $user, array $input): array
     {
         $period = $input['period'] ?? 'month';
-        $ref = isset($input['date']) ? \Illuminate\Support\Carbon::parse($input['date']) : null;
+        $ref = isset($input['date']) ? Carbon::parse($input['date']) : null;
         [$from, $to] = ReportService::periodBounds($period, $ref);
         $summary = $this->dashboard->summary($user, $from, $to);
 

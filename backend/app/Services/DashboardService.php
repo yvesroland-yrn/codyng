@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\InterestLevel;
 use App\Enums\ProspectStage;
-use App\Enums\ReminderStatus;
 use App\Models\Prospect;
 use App\Models\ProspectInteraction;
 use App\Models\ProspectReminder;

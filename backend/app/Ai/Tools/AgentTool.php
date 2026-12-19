@@ -4,6 +4,7 @@ namespace App\Ai\Tools;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Outil interne mis à disposition de l'agent. Chaque outil :
@@ -43,7 +44,7 @@ abstract class AgentTool
         return $this->name();
     }
 
-    /** @throws \Illuminate\Validation\ValidationException */
+    /** @throws ValidationException */
     public function validate(array $input): array
     {
         return Validator::make($input, $this->rules())->validate();

@@ -9,7 +9,6 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\User;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Rapports commerciaux (quotidien, hebdomadaire, mensuel, par produit,

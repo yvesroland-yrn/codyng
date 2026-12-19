@@ -58,7 +58,7 @@ class AnthropicProvider implements AiProviderDriver
 
         if ($message->stopReason === 'refusal') {
             return new AiResponse(
-                text: "Je ne peux pas répondre à cette demande. Reformulez-la en lien avec votre activité commerciale.",
+                text: 'Je ne peux pas répondre à cette demande. Reformulez-la en lien avec votre activité commerciale.',
                 inputTokens: $message->usage->inputTokens,
                 outputTokens: $message->usage->outputTokens,
                 stopReason: 'refusal',

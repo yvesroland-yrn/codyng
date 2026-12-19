@@ -2,6 +2,7 @@
 
 namespace App\Ai\Tools;
 
+use App\Models\ProspectSource;
 use App\Models\User;
 use App\Services\DuplicateDetector;
 use App\Services\ProspectService;
@@ -81,7 +82,7 @@ class CreateProspectTool extends AgentTool
 
     public function execute(User $user, array $input): array
     {
-        $source = \App\Models\ProspectSource::where('type', 'manual')->value('id');
+        $source = ProspectSource::where('type', 'manual')->value('id');
         $p = $this->prospects->create($user, $input + ['prospect_source_id' => $source]);
 
         return ['prospect_id' => $p->id, 'message' => "Prospect {$p->full_name} créé."];

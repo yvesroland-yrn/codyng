@@ -13,7 +13,6 @@ use App\Models\AiProvider;
 use App\Models\Prospect;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Validation\Rule;
 
 /**

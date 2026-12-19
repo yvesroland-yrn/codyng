@@ -11,6 +11,19 @@ class AppConfig {
     defaultValue: 'http://10.0.2.2:8000/api/v1',
   );
 
+  /// Notifications push Firebase (facultatif). Valeurs de l'application
+  /// Android déclarée dans la console Firebase, passées à la compilation :
+  ///   --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=...
+  ///   --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_PROJECT_ID=...
+  /// Sans elles, l'application fonctionne avec les rappels locaux seulement.
+  static const String firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  static const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const String firebaseSenderId = String.fromEnvironment('FIREBASE_SENDER_ID');
+  static const String firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+  static bool get pushConfigured =>
+      firebaseApiKey.isNotEmpty && firebaseAppId.isNotEmpty && firebaseSenderId.isNotEmpty && firebaseProjectId.isNotEmpty;
+
   static const String appName = 'CODYNG';
   static const String slogan = 'Votre intelligence commerciale, toujours à vos côtés.';
   static const String deviceName = 'Android CODYNG';

@@ -10,6 +10,7 @@ import '../data/repositories/message_repository.dart';
 import '../data/repositories/prospect_repository.dart';
 import '../data/repositories/reminder_repository.dart';
 import 'api/api_client.dart';
+import 'notifications/push_service.dart';
 import 'notifications/reminder_notifier.dart';
 import 'offline/offline_queue.dart';
 
@@ -17,6 +18,8 @@ import 'offline/offline_queue.dart';
 final apiClientProvider = Provider<ApiClient>((ref) => throw UnimplementedError('ApiClient non initialisé'));
 final offlineQueueProvider = Provider<OfflineQueue>((ref) => throw UnimplementedError('OfflineQueue non initialisée'));
 final reminderNotifierProvider = Provider<ReminderNotifier>((ref) => ReminderNotifier());
+
+final pushServiceProvider = Provider<PushService>((ref) => PushService(ref.watch(apiClientProvider)));
 
 final authRepositoryProvider = Provider((ref) => AuthRepository(ref.watch(apiClientProvider)));
 final prospectRepositoryProvider =

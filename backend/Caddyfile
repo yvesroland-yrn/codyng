@@ -1,0 +1,13 @@
+{
+	# Le proxy de l'hébergeur gère le HTTPS.
+	auto_https off
+}
+
+:{$PORT:80} {
+	root * /app/public
+	encode zstd gzip
+
+	php_server {
+		try_files {path} index.php
+	}
+}

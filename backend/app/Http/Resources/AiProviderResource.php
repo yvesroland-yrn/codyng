@@ -2,13 +2,14 @@
 
 namespace App\Http\Resources;
 
+use App\Models\AiProvider;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * La clé API n'est jamais renvoyée : seulement l'indication qu'elle existe.
  *
- * @mixin \App\Models\AiProvider
+ * @mixin AiProvider
  */
 class AiProviderResource extends JsonResource
 {

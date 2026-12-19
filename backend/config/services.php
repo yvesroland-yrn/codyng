@@ -35,7 +35,6 @@ return [
         ],
     ],
 
-
     // Clés reprises une seule fois par AiProviderSeeder (puis gérées, chiffrées, dans l'administration).
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),

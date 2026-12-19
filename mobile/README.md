@@ -119,5 +119,16 @@ venant de l'API (aucune donnée fictive intégrée).
 
 Les rappels de relance fonctionnent **sans service externe** (notifications locales programmées).
 Le serveur enregistre aussi des notifications consultables dans l'écran *Notifications*.
-L'envoi de push à distance (Firebase Cloud Messaging) nécessite un projet Firebase à votre nom :
-il sera branché lors de la phase de déploiement (`POST /devices` est déjà prêt côté serveur).
+Les notifications push (Firebase Cloud Messaging) s'activent sans modifier le code, en passant
+les valeurs de votre application Firebase à la compilation :
+
+```bash
+flutter build apk --release \
+  --dart-define=API_BASE_URL=https://<projet>.vercel.app/api/v1 \
+  --dart-define=FIREBASE_API_KEY=... --dart-define=FIREBASE_APP_ID=... \
+  --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_PROJECT_ID=...
+```
+
+Après la connexion, l'application enregistre l'appareil (`POST /devices`) ; à la déconnexion,
+elle le retire. Toucher une notification ouvre la fiche du prospect. Sans ces valeurs, seuls
+les rappels locaux sont utilisés. Côté serveur, voir `backend/docs/DEPLOIEMENT.md` (étape 5).

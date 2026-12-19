@@ -2,11 +2,12 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
-/** @mixin \App\Models\Product */
+/** @mixin Product */
 class ProductResource extends JsonResource
 {
     public function toArray(Request $request): array
@@ -17,7 +18,7 @@ class ProductResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'category' => new ProductCategoryResource($this->whenLoaded('category')),
-            'image_url' => $this->image_path ? Storage::disk('public')->url($this->image_path) : null,
+            'image_url' => $this->image_path ? Storage::disk(config('codyng.media_disk'))->url($this->image_path) : null,
             'description' => $this->description,
             'composition' => $this->composition,
             'format' => $this->format,
@@ -32,7 +33,7 @@ class ProductResource extends JsonResource
                 'id' => $d->id,
                 'title' => $d->title,
                 'type' => $d->type,
-                'url' => $d->url ?? ($d->path ? Storage::disk('public')->url($d->path) : null),
+                'url' => $d->url ?? ($d->path ? Storage::disk(config('codyng.media_disk'))->url($d->path) : null),
             ])),
         ];
     }

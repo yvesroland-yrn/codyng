@@ -2,10 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\ProspectNote;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\ProspectNote */
+/** @mixin ProspectNote */
 class ProspectNoteResource extends JsonResource
 {
     public function toArray(Request $request): array

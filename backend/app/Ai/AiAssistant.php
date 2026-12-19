@@ -47,7 +47,7 @@ class AiAssistant
         $tone = MessageTone::from($data['tone']);
 
         $prompt = "Rédige un message WhatsApp de type « {$type->label()} » avec un ton « {$tone->label()} », signé par {$user->name}.\n"
-            ."Contraintes : 60 à 120 mots, en français, naturel et respectueux, 1 ou 2 émojis maximum, une seule question ou invitation claire à la fin. "
+            .'Contraintes : 60 à 120 mots, en français, naturel et respectueux, 1 ou 2 émojis maximum, une seule question ou invitation claire à la fin. '
             ."N'invente aucune information : utilise seulement les données ci-dessous. Aucune promesse de guérison ni allégation médicale. "
             ."Si une donnée manque (prix, prénom…), n'en mets pas.\n";
         if ($prospect) {
@@ -152,9 +152,9 @@ class AiAssistant
         $catalog = $products->map(fn (Product $p) => Presenters::product($p))->values()->all();
         $prompt = "Besoins exprimés : {$needs}\n"
             .($prospect ? 'Prospect : '.$this->json(Presenters::prospect($prospect))."\n" : '')
-            ."Catalogue officiel disponible : ".$this->json($catalog)
+            .'Catalogue officiel disponible : '.$this->json($catalog)
             ."\n\nChoisis au plus 3 produits de ce catalogue qui correspondent aux besoins, en t'appuyant uniquement sur leurs informations officielles. "
-            ."Aucune allégation médicale. Si aucun produit ne convient ou si le besoin relève de la santé, dis-le dans \"note\". "
+            .'Aucune allégation médicale. Si aucun produit ne convient ou si le besoin relève de la santé, dis-le dans "note". '
             .'Réponds uniquement en JSON : {"recommendations":[{"product_id":int,"reason":string}],"note":string|null}.';
 
         $data = $this->askJson($user, $prompt, 'recommendation');

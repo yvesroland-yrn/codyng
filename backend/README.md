@@ -17,6 +17,7 @@ passent par ce backend.
 | 5 | Application Flutter Android (dossier `mobile/`) | ✅ livré |
 | – | Catalogue officiel FOREVER Côte d'Ivoire (84 références, prix FCFA du catalogue 2023) et commande `codyng:import-catalogue` | ✅ livré |
 | 6 | Espace d'administration web Filament (`/admin`) : tableau de bord, utilisateurs, rôles et permissions, prospects, campagnes, ventes, catalogue, modèles de messages, fournisseurs IA, consommation IA, journal d'audit | ✅ livré |
+| 7 | Mise en ligne : image Docker (Vercel ou tout hébergeur), préparation automatique de la base, cron HTTP des relances, notifications push Firebase, guide [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) | ✅ livré |
 
 ## Prérequis
 
@@ -114,6 +115,7 @@ Les tests utilisent SQLite en mémoire : aucune base MySQL n'est nécessaire.
 ## Documentation
 
 - [docs/API.md](docs/API.md) : référence des routes de l'API v1
+- [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) : mise en ligne pas à pas (TiDB, Vercel, cron, Firebase, APK)
 - Document de conception (architecture, schéma, agent IA, coûts) : lien fourni dans le fil du projet
 
 ## Sécurité

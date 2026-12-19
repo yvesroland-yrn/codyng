@@ -26,6 +26,28 @@ return [
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
     ],
 
+    // Disque des images produits : « public » (serveur classique) ou « s3 »
+    // (Cloudflare R2, AWS S3...) quand le disque du serveur est éphémère (Vercel).
+    'media_disk' => env('CODYNG_MEDIA_DISK', 'public'),
+
+    // Secret partagé avec le service de cron externe (cron-job.org, Vercel Cron).
+    'cron_secret' => env('CRON_SECRET'),
+
+    // Notifications push Firebase Cloud Messaging (API HTTP v1).
+    // FIREBASE_CREDENTIALS : contenu JSON du compte de service, encodé en base64.
+    'fcm' => [
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'project_id' => env('FIREBASE_PROJECT_ID'),
+    ],
+
+    // Premier super administrateur créé au démarrage (commande codyng:deploy)
+    // quand aucun n'existe. Retirez le mot de passe une fois connecté.
+    'bootstrap_admin' => [
+        'email' => env('CODYNG_ADMIN_EMAIL'),
+        'password' => env('CODYNG_ADMIN_PASSWORD'),
+        'name' => env('CODYNG_ADMIN_NAME', 'Super administrateur'),
+    ],
+
     'defaults' => [
         'country' => 'CI',
         'currency' => 'XOF',

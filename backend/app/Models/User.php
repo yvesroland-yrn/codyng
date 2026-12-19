@@ -146,7 +146,7 @@ class User extends Authenticatable implements FilamentUser
         return $this->canSeeAllData() || in_array($ownerId, $this->visibleUserIds(), true);
     }
 
-    /** Route des notifications FCM (kreait/laravel-firebase). */
+    /** Jetons des appareils pour les notifications push (FcmChannel). */
     public function routeNotificationForFcm(): array
     {
         return $this->deviceTokens()->pluck('token')->all();

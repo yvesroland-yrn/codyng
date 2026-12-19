@@ -76,7 +76,7 @@ class ProductController extends Controller
     private function storeImage(StoreProductRequest $request, Product $product): void
     {
         if ($request->hasFile('image')) {
-            $product->image_path = $request->file('image')->store('products', 'public');
+            $product->image_path = $request->file('image')->store('products', config('codyng.media_disk'));
         }
     }
 }

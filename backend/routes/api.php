@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1;
+use App\Http\Controllers\CronController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -128,3 +129,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         });
     });
 });
+
+// Tâches planifiées appelées par un service de cron externe (voir docs/DEPLOIEMENT.md).
+Route::match(['get', 'post'], 'cron/run', CronController::class)
+    ->middleware('throttle:30,1')
+    ->name('api.cron.run');

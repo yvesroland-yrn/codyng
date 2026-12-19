@@ -14,7 +14,7 @@ class SearchProductsTool extends AgentTool
 
     public function description(): string
     {
-        return "Recherche dans le catalogue officiel FOREVER (nom, référence, description, arguments autorisés) et par catégorie (Aloe Vera, Nutrition, Bien-être, Soins de la peau, Hygiène, Beauté, Produits du quotidien). Renvoie uniquement les informations officielles enregistrées. Sans paramètre : tout le catalogue disponible.";
+        return 'Recherche dans le catalogue officiel FOREVER (nom, référence, description, arguments autorisés) et par catégorie (Aloe Vera, Nutrition, Bien-être, Soins de la peau, Hygiène, Beauté, Produits du quotidien). Renvoie uniquement les informations officielles enregistrées. Sans paramètre : tout le catalogue disponible.';
     }
 
     public function parameters(): array

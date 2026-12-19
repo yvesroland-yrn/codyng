@@ -56,6 +56,7 @@ class SessionController extends Notifier<SessionState> {
   void updateUser(AppUser user) => state = SessionState(SessionStatus.signedIn, user);
 
   Future<void> logout() async {
+    await ref.read(pushServiceProvider).unregister();
     await ref.read(authRepositoryProvider).logout();
     await _signedOut();
   }

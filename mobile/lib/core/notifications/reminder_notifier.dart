@@ -37,6 +37,15 @@ class ReminderNotifier {
         if (id != null) onOpenProspect?.call(id);
       },
     );
+    // Canal créé d'emblée : les notifications push du serveur l'utilisent aussi.
+    await _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(const AndroidNotificationChannel(
+          'codyng_reminders',
+          'Relances',
+          description: 'Rappels des prospects à recontacter',
+          importance: Importance.high,
+        ));
     _ready = true;
   }
 
@@ -70,6 +79,22 @@ class ReminderNotifier {
         body: r.note?.isNotEmpty == true ? r.note : 'Il est temps de recontacter ce prospect.',
         payload: '${r.prospectId}',
       );
+    }
+  }
+
+  /// Affiche immédiatement une notification (push reçu application ouverte).
+  Future<void> showNow({required int id, required String title, required String body, int? prospectId}) async {
+    if (!_ready) return;
+    try {
+      await _plugin.show(
+        id: id,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(android: _channel),
+        payload: prospectId?.toString(),
+      );
+    } catch (e) {
+      debugPrint('Notification non affichée : $e');
     }
   }
 

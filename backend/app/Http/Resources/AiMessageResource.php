@@ -2,10 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\AiMessage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin \App\Models\AiMessage */
+/** @mixin AiMessage */
 class AiMessageResource extends JsonResource
 {
     public function toArray(Request $request): array

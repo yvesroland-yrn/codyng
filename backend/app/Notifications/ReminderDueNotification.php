@@ -3,13 +3,15 @@
 namespace App\Notifications;
 
 use App\Models\ProspectReminder;
+use App\Notifications\Channels\FcmChannel;
+use App\Services\Push\FcmClient;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 /**
  * Rappel d'une relance arrivée à échéance. Stockée en base (écran
- * Notifications) ; l'envoi push FCM s'ajoute quand Firebase est configuré.
+ * Notifications) et envoyée en push (FCM) quand Firebase est configuré.
  */
 class ReminderDueNotification extends Notification implements ShouldQueue
 {
@@ -19,7 +21,23 @@ class ReminderDueNotification extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return app(FcmClient::class)->isConfigured() ? ['database', FcmChannel::class] : ['database'];
+    }
+
+    /** @return array{title: string, body: string, data: array<string, scalar|null>} */
+    public function toFcm(object $notifiable): array
+    {
+        $payload = $this->toArray($notifiable);
+
+        return [
+            'title' => $payload['title'],
+            'body' => $payload['body'],
+            'data' => [
+                'kind' => $payload['kind'],
+                'reminder_id' => $payload['reminder_id'],
+                'prospect_id' => $payload['prospect_id'],
+            ],
+        ];
     }
 
     public function toArray(object $notifiable): array

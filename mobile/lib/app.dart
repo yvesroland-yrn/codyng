@@ -22,11 +22,27 @@ class _CodyngAppState extends ConsumerState<CodyngApp> {
     final notifier = ref.read(reminderNotifierProvider);
     notifier.onOpenProspect = (id) => ref.read(routerProvider).push('/prospects/$id');
     notifier.init().catchError((_) {});
+
+    final push = ref.read(pushServiceProvider);
+    push.onOpenProspect = notifier.onOpenProspect;
+    push.onForeground = (m) => notifier.showNow(
+          id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+          title: m.title ?? 'CODYNG',
+          body: m.body ?? '',
+          prospectId: m.prospectId,
+        );
     ref.read(sessionProvider.notifier).restore();
   }
 
   @override
   Widget build(BuildContext context) {
+    // Une fois connecté : enregistre l'appareil pour les notifications push.
+    ref.listen(sessionProvider, (previous, next) {
+      if (next.status == SessionStatus.signedIn && previous?.status != SessionStatus.signedIn) {
+        ref.read(pushServiceProvider).register();
+      }
+    });
+
     // Au retour du réseau, envoie les enregistrements faits hors ligne.
     ref.listen(connectivityProvider, (previous, next) {
       if (next.value == true && previous?.value != true) {

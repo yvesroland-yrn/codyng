@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Campaign;
 use App\Models\Prospect;
-use App\Models\User;
 
 class CampaignService
 {
