@@ -5,9 +5,9 @@ commande n'est nécessaire sur le serveur. Comptez environ une heure.
 
 | Service | Rôle | Coût de départ |
 | --- | --- | --- |
-| [TiDB Cloud](https://tidbcloud.com) (Starter) | Base de données compatible MySQL | gratuit jusqu'à 5 Go et 50 millions d'unités de requête par mois |
+| Neon Postgres (via Vercel → Storage) | Base de données | gratuit (0,5 Go) |
 | [Vercel](https://vercel.com) | Héberge l'API et l'administration (image Docker) | Hobby gratuit ; Pro 20 $/mois pour un usage commercial |
-| [cron-job.org](https://cron-job.org) | Déclenche les relances toutes les 5 minutes | gratuit |
+| [cron-job.org](https://cron-job.org) (facultatif) | Relances toutes les 5 minutes au lieu d'une fois par jour | gratuit |
 | [Firebase](https://console.firebase.google.com) (facultatif) | Notifications push sur les téléphones | gratuit |
 | [Cloudflare R2](https://www.cloudflare.com/developer-platform/r2/) (facultatif) | Images des produits | gratuit jusqu'à 10 Go |
 
@@ -31,47 +31,41 @@ commande n'est nécessaire sur le serveur. Comptez environ une heure.
   l'en-tête `Authorization: Bearer <CRON_SECRET>`. Vercel l'appelle aussi
   une fois par jour (secours).
 
-## Étape 1 – Base de données (TiDB Cloud)
+## Étape 1 – Projet et base de données (tout dans Vercel)
 
-1. Créez un compte sur tidbcloud.com, puis **Create Cluster → Starter**.
-   Choisissez la région la plus proche (par exemple Francfort, `eu-central-1`).
-2. Ouvrez le cluster → **SQL Editor** et exécutez :
-   ```sql
-   CREATE DATABASE codyng CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-3. Cliquez sur **Connect**, choisissez « General », générez un mot de passe et
-   notez : **Host**, **Port** (4000), **User** (de la forme `xxxx.root`) et le
-   mot de passe. Gardez-les en lieu sûr : ne les envoyez à personne.
-
-## Étape 2 – Hébergement (Vercel)
+La base recommandée est **Neon Postgres**, créée depuis Vercel : pas de
+compte séparé, et Vercel fournit lui-même la variable `DATABASE_URL`
+(l'application passe alors automatiquement sur Postgres).
 
 1. Sur vercel.com, connectez-vous avec GitHub, puis **Add New… → Project** et
    importez le dépôt `codyng`.
 2. **Root Directory** : `backend`. **Framework Preset** : Other.
-3. Avant de déployer, ouvrez **Environment Variables** et ajoutez :
+3. Dans le projet : **Storage → Create Database → Neon** (plan gratuit),
+   région Francfort, puis **Connect** au projet (environnements Production et
+   Preview). `DATABASE_URL` et `DATABASE_URL_UNPOOLED` sont ajoutées seules.
+4. **Settings → Environment Variables**, ajoutez :
 
 | Variable | Valeur |
 | --- | --- |
 | `APP_KEY` | clé fournie dans le fil du projet (ou `php artisan key:generate --show`) |
-| `APP_URL` | `https://<nom-du-projet>.vercel.app` (à corriger après le premier déploiement si besoin) |
-| `DB_CONNECTION` | `mysql` |
-| `DB_HOST` | hôte TiDB |
-| `DB_PORT` | `4000` |
-| `DB_DATABASE` | `codyng` |
-| `DB_USERNAME` | utilisateur TiDB (`xxxx.root`) |
-| `DB_PASSWORD` | mot de passe TiDB |
-| `MYSQL_ATTR_SSL_CA` | `/etc/ssl/certs/ca-certificates.crt` (TiDB exige une connexion chiffrée) |
+| `APP_URL` | `https://<nom-du-projet>.vercel.app` |
 | `CRON_SECRET` | une longue chaîne aléatoire (32 caractères minimum) |
 | `CODYNG_ADMIN_EMAIL` | votre e-mail (premier super administrateur) |
 | `CODYNG_ADMIN_PASSWORD` | un mot de passe d'au moins 10 caractères, lettres et chiffres |
 | `CODYNG_ADMIN_NAME` | votre nom |
 
-4. Cliquez sur **Deploy**. La première construction prend quelques minutes.
-5. Vérifiez :
+> Base MySQL externe à la place (TiDB Cloud…) : ajoutez `DB_CONNECTION=mysql`,
+> `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` et
+> `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`.
+
+## Étape 2 – Déploiement
+
+1. Cliquez sur **Deploy** (ou **Deployments → Redeploy** si le projet existe déjà). La première construction prend quelques minutes.
+2. Vérifiez :
    - `https://<projet>.vercel.app/up` affiche une page verte ;
    - `https://<projet>.vercel.app/admin` : connectez-vous avec l'e-mail et le
      mot de passe choisis.
-6. Une fois connecté, **supprimez la variable `CODYNG_ADMIN_PASSWORD`** dans
+3. Une fois connecté, **supprimez la variable `CODYNG_ADMIN_PASSWORD`** dans
    Vercel (elle ne sert qu'une fois) et changez votre mot de passe depuis
    votre profil (avatar en haut à droite).
 
@@ -87,7 +81,9 @@ La clé est chiffrée en base et n'est jamais réaffichée. Ne l'envoyez jamais
 par message ; si c'est arrivé, révoquez-la chez le fournisseur et créez-en une
 nouvelle.
 
-## Étape 4 – Relances automatiques (cron-job.org)
+## Étape 4 – Relances plus fréquentes (facultatif, cron-job.org)
+
+Sans cette étape, Vercel traite les relances une fois par jour (6 h UTC).
 
 1. Créez un compte gratuit sur cron-job.org → **Create cronjob**.
 2. **URL** : `https://<projet>.vercel.app/api/cron/run`

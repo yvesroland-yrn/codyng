@@ -4,7 +4,7 @@
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions pdo_mysql intl zip bcmath opcache exif
+    && install-php-extensions pdo_mysql pdo_pgsql intl zip bcmath opcache exif
 
 WORKDIR /app
 
