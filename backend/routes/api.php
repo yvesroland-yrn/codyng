@@ -49,6 +49,53 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->parameters(['product-categories' => 'category'])->except('show');
         Route::apiResource('products', V1\ProductController::class);
 
+        // ---- Relances -------------------------------------------------------
+        Route::get('reminders/calendar', [V1\ReminderController::class, 'calendar'])->name('reminders.calendar');
+        Route::get('reminders/suggestions', [V1\ReminderController::class, 'suggestions'])->name('reminders.suggestions');
+        Route::post('reminders/{reminder}/complete', [V1\ReminderController::class, 'complete'])->name('reminders.complete');
+        Route::post('reminders/{reminder}/cancel', [V1\ReminderController::class, 'cancel'])->name('reminders.cancel');
+        Route::apiResource('reminders', V1\ReminderController::class)->only(['index', 'store', 'update']);
+
+        // ---- Clients et ventes ---------------------------------------------
+        Route::apiResource('customers', V1\CustomerController::class)->except('destroy');
+        Route::post('sales/{sale}/cancel', [V1\SaleController::class, 'cancel'])->name('sales.cancel');
+        Route::apiResource('sales', V1\SaleController::class)->only(['index', 'store', 'show']);
+
+        // ---- Campagnes ------------------------------------------------------
+        Route::apiResource('campaigns', V1\CampaignController::class);
+        Route::get('campaigns/{campaign}/prospects', [V1\CampaignController::class, 'prospects'])->name('campaigns.prospects.index');
+        Route::post('campaigns/{campaign}/prospects', [V1\CampaignController::class, 'addProspects'])->name('campaigns.prospects.store');
+        Route::patch('campaigns/{campaign}/prospects/{prospect}', [V1\CampaignController::class, 'updateProspect'])->name('campaigns.prospects.update');
+        Route::delete('campaigns/{campaign}/prospects/{prospect}', [V1\CampaignController::class, 'removeProspect'])->name('campaigns.prospects.destroy');
+
+        // ---- Messages et WhatsApp ------------------------------------------
+        Route::apiResource('message-templates', V1\MessageTemplateController::class)
+            ->parameters(['message-templates' => 'template'])->except('show');
+        Route::post('messages/render-template', [V1\MessageController::class, 'renderTemplate'])->name('messages.render-template');
+        Route::apiResource('messages', V1\MessageController::class)->only(['index', 'store', 'update']);
+        Route::post('messages/{message}/whatsapp-link', [V1\MessageController::class, 'whatsappLink'])->name('messages.whatsapp-link');
+        Route::patch('messages/{message}/status', [V1\MessageController::class, 'updateStatus'])->name('messages.status');
+        Route::post('prospects/{prospect}/whatsapp-link', [V1\MessageController::class, 'prospectWhatsappLink'])->name('prospects.whatsapp-link');
+
+        // ---- Tableau de bord et rapports -----------------------------------
+        Route::get('dashboard', [V1\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('dashboard/briefing', [V1\DashboardController::class, 'briefing'])->name('dashboard.briefing');
+        Route::get('reports/period', [V1\ReportController::class, 'period'])->name('reports.period');
+        Route::get('reports/products', [V1\ReportController::class, 'products'])->name('reports.products');
+        Route::get('reports/campaigns', [V1\ReportController::class, 'campaigns'])->name('reports.campaigns');
+        Route::get('reports/team', [V1\ReportController::class, 'team'])->name('reports.team');
+
+        // ---- Notifications --------------------------------------------------
+        Route::get('notifications', [V1\NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('notifications/read-all', [V1\NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::post('notifications/{id}/read', [V1\NotificationController::class, 'markRead'])->name('notifications.read');
+        Route::post('devices', [V1\NotificationController::class, 'registerDevice'])->name('devices.store');
+        Route::delete('devices', [V1\NotificationController::class, 'unregisterDevice'])->name('devices.destroy');
+
+        // ---- Données personnelles ------------------------------------------
+        Route::get('privacy/export', [V1\PrivacyController::class, 'export'])->name('privacy.export');
+        Route::delete('auth/me', [V1\PrivacyController::class, 'deleteAccount'])->name('auth.delete');
+
         // ---- Administration ---------------------------------------------
         Route::get('activity-logs', [V1\ActivityLogController::class, 'index'])->name('activity-logs.index');
     });

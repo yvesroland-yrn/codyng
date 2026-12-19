@@ -12,7 +12,7 @@ passent par ce backend.
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 2a | Socle : migrations (28 tables), modèles, rôles et permissions, auth Sanctum, prospects (doublons, pipeline, désinscription, effacement), catalogue, journal d'audit, démo, tests | ✅ livré |
-| 2b | CRM : relances, ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, export RGPD | à venir |
+| 2b | CRM : relances (+ rappels planifiés), ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, notifications, export et suppression des données | ✅ livré |
 | 4 | Agent IA (Claude / OpenAI), outils, confirmations, quotas | à venir |
 | 6 | Espace admin Filament | à venir |
 
@@ -33,6 +33,8 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve
+# Tâches planifiées (relances) : en production, cron chaque minute
+php artisan schedule:work
 ```
 
 Hors production, `--seed` crée les comptes de test et 50 prospects fictifs.

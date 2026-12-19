@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Tâches planifiées. En production : une entrée cron
+| "* * * * * php /chemin/artisan schedule:run" ou Vercel Cron.
+*/
+
+Schedule::command('codyng:notify-due-reminders')->everyFiveMinutes()->withoutOverlapping();

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             ReferenceDataSeeder::class,
+            MessageTemplateSeeder::class,
         ]);
 
         if (! app()->isProduction()) {
