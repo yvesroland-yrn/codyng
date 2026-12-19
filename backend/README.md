@@ -14,6 +14,7 @@ passent par ce backend.
 | 2a | Socle : migrations (28 tables), modèles, rôles et permissions, auth Sanctum, prospects (doublons, pipeline, désinscription, effacement), catalogue, journal d'audit, démo, tests | ✅ livré |
 | 2b | CRM : relances (+ rappels planifiés), ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, notifications, export et suppression des données | ✅ livré |
 | 4 | Agent IA (Claude / OpenAI / compatible OpenAI), 11 outils, actions à confirmer, générateur de messages avec contrôle de conformité, qualification, recommandation produits, quotas et coûts, administration des fournisseurs | ✅ livré |
+| – | Catalogue officiel FOREVER Côte d'Ivoire (84 références, prix FCFA du catalogue 2023) et commande `codyng:import-catalogue` | ✅ livré |
 | 6 | Espace admin Filament | à venir |
 
 ## Prérequis
@@ -37,7 +38,10 @@ php artisan serve
 php artisan schedule:work
 ```
 
-Hors production, `--seed` crée les comptes de test et 50 prospects fictifs.
+`--seed` charge le catalogue officiel FOREVER Côte d'Ivoire (voir
+[database/data/README.md](database/data/README.md) ; mise à jour :
+`php artisan codyng:import-catalogue`). Hors production, il crée aussi les
+comptes de test et 50 prospects fictifs.
 
 ### Activer l'IA
 
@@ -51,7 +55,7 @@ Deux façons de fournir une clé :
 
 Limites par défaut (modifiables dans `config/codyng.php` ou `app_settings`) :
 200 requêtes par jour et 20 $ par mois et par utilisateur.
-En production, seuls les rôles, permissions, sources et catégories sont créés.
+En production, seuls les rôles, permissions, sources, catégories et le catalogue officiel sont créés.
 
 ### Comptes de test (hors production)
 
