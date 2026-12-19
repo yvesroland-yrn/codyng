@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Role;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
+
+    protected $fillable = [
+        'name', 'email', 'phone', 'password', 'manager_id', 'ai_provider_id',
+        'is_active', 'locale', 'timezone', 'last_login_at',
+    ];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected $attributes = [
+        'is_active' => true,
+        'locale' => 'fr',
+        'timezone' => 'Africa/Abidjan',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    // ---- Relations -------------------------------------------------------
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    public function team(): HasMany
+    {
+        return $this->hasMany(User::class, 'manager_id');
+    }
+
+    public function aiProvider(): BelongsTo
+    {
+        return $this->belongsTo(AiProvider::class);
+    }
+
+    public function prospects(): HasMany
+    {
+        return $this->hasMany(Prospect::class);
+    }
+
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
+    public function campaigns(): HasMany
+    {
+        return $this->hasMany(Campaign::class);
+    }
+
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(ProspectReminder::class);
+    }
+
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AiConversation::class);
+    }
+
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
+    // ---- Cloisonnement des données --------------------------------------
+
+    public function canSeeAllData(): bool
+    {
+        return $this->hasAnyRole([Role::SuperAdmin->value, Role::Admin->value]);
+    }
+
+    /**
+     * Identifiants des utilisateurs dont les données sont visibles.
+     *
+     * @return list<int>
+     */
+    public function visibleUserIds(): array
+    {
+        if ($this->hasRole(Role::SalesManager->value)) {
+            return $this->team()->pluck('id')->push($this->id)->all();
+        }
+
+        return [$this->id];
+    }
+
+    public function canAccessOwnedRecord(int $ownerId): bool
+    {
+        return $this->canSeeAllData() || in_array($ownerId, $this->visibleUserIds(), true);
+    }
+
+    /** Route des notifications FCM (kreait/laravel-firebase). */
+    public function routeNotificationForFcm(): array
+    {
+        return $this->deviceTokens()->pluck('token')->all();
+    }
+}

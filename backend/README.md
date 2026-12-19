@@ -1,0 +1,74 @@
+# CODYNG – AI SALES AGENT · Backend Laravel
+
+> « Votre intelligence commerciale, toujours à vos côtés. »
+
+API REST et logique métier de CODYNG, l'assistant commercial IA des distributeurs
+FOREVER LIVING PRODUCTS. L'application mobile Flutter et l'espace administrateur
+web consomment cette API ; toutes les communications avec les fournisseurs IA
+passent par ce backend.
+
+## État d'avancement
+
+| Phase | Contenu | État |
+| --- | --- | --- |
+| 2a | Socle : migrations (28 tables), modèles, rôles et permissions, auth Sanctum, prospects (doublons, pipeline, désinscription, effacement), catalogue, journal d'audit, démo, tests | ✅ livré |
+| 2b | CRM : relances, ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, export RGPD | à venir |
+| 4 | Agent IA (Claude / OpenAI), outils, confirmations, quotas | à venir |
+| 6 | Espace admin Filament | à venir |
+
+## Prérequis
+
+- PHP 8.3 ou plus (8.4 conseillé), extensions `pdo_mysql`, `mbstring`, `intl`, `gd`, `zip`
+- Composer 2
+- MySQL 8 (ou MariaDB 10.6+)
+- Redis (recommandé en production pour les queues et le cache)
+
+## Installation locale
+
+```bash
+cp .env.example .env
+composer install
+php artisan key:generate
+# Renseignez DB_* dans .env, puis :
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Hors production, `--seed` crée les comptes de test et 50 prospects fictifs.
+En production, seuls les rôles, permissions, sources et catégories sont créés.
+
+### Comptes de test (hors production)
+
+Mot de passe : valeur de `DEMO_PASSWORD` dans `.env`, ou `Codyng2026!` par défaut.
+
+| Rôle | E-mail |
+| --- | --- |
+| Super administrateur | superadmin@codyng.test |
+| Administrateur | admin@codyng.test |
+| Responsable commercial | manager@codyng.test |
+| Commercial (équipe du responsable) | commercial@codyng.test |
+| Utilisateur (distributeur) | user@codyng.test |
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Les tests utilisent SQLite en mémoire : aucune base MySQL n'est nécessaire.
+
+## Documentation
+
+- [docs/API.md](docs/API.md) : référence des routes de l'API v1
+- Document de conception (architecture, schéma, agent IA, coûts) : lien fourni dans le fil du projet
+
+## Sécurité
+
+- Mots de passe hachés (bcrypt), jetons Sanctum expirant après 60 jours
+- 5 tentatives de connexion par minute et par e-mail + IP ; 10 requêtes/min sur les routes d'auth
+- Cloisonnement des données : chaque commercial ne voit que ses prospects, un responsable voit son équipe
+- Comptes désactivables (jeton refusé immédiatement)
+- Journal d'audit des actions sensibles (`activity_logs`)
+- Clés API IA chiffrées en base, jamais renvoyées par l'API
+- **Ne commitez jamais de vraie clé API** : `.env` est ignoré par Git
