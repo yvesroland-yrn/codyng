@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\InteractionType;
 use App\Enums\Role;
-use App\Models\Product;
-use App\Models\ProductCategory;
 use App\Models\Prospect;
 use App\Models\ProspectSource;
 use App\Models\User;
@@ -15,9 +13,9 @@ use RuntimeException;
 /**
  * Comptes de test et données de démonstration.
  *
- * Refuse de s'exécuter en production : les prospects y sont fictifs et
- * les produits sont des emplacements marqués « DÉMO » sans prix, à
- * remplacer par le catalogue officiel FOREVER.
+ * Refuse de s'exécuter en production : les prospects y sont fictifs.
+ * Les produits ne sont plus simulés : le catalogue officiel FOREVER
+ * Côte d'Ivoire est chargé par ForeverCatalogueSeeder.
  */
 class DemoSeeder extends Seeder
 {
@@ -47,8 +45,6 @@ class DemoSeeder extends Seeder
         }
         $users['sales_rep']->update(['manager_id' => $users['sales_manager']->id]);
 
-        $this->seedDemoProducts();
-
         $sources = ProspectSource::pluck('id')->all();
         foreach (['sales_rep', 'user'] as $roleKey) {
             $owner = $users[$roleKey];
@@ -68,32 +64,6 @@ class DemoSeeder extends Seeder
                     'occurred_at' => now()->subDays(random_int(1, 20)),
                 ]);
             });
-        }
-    }
-
-    private function seedDemoProducts(): void
-    {
-        $byCategory = [
-            'aloe-vera' => ['DEMO-ALOE-01', 'DÉMO – Boisson à l\'Aloe Vera'],
-            'soins-de-la-peau' => ['DEMO-SKIN-01', 'DÉMO – Gel pour la peau'],
-            'nutrition' => ['DEMO-NUT-01', 'DÉMO – Complément nutritionnel'],
-            'hygiene' => ['DEMO-HYG-01', 'DÉMO – Dentifrice'],
-        ];
-
-        foreach ($byCategory as $slug => [$ref, $name]) {
-            $category = ProductCategory::where('slug', $slug)->first();
-            if (! $category) {
-                continue;
-            }
-            Product::firstOrCreate(['reference' => $ref], [
-                'product_category_id' => $category->id,
-                'name' => $name,
-                'slug' => strtolower($ref),
-                'description' => 'Produit de démonstration. Remplacez-le par la fiche officielle FOREVER.',
-                'price' => null,
-                'is_available' => true,
-                'selling_points' => [],
-            ]);
         }
     }
 }
