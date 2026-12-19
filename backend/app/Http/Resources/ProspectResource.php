@@ -44,6 +44,7 @@ class ProspectResource extends JsonResource
             'interactions' => ProspectInteractionResource::collection($this->whenLoaded('interactions')),
             'notes' => ProspectNoteResource::collection($this->whenLoaded('notes')),
             'reminders' => ProspectReminderResource::collection($this->whenLoaded('reminders')),
+            'campaign_status' => $this->whenPivotLoaded('campaign_prospects', fn () => $this->pivot->status),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

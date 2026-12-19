@@ -14,6 +14,7 @@ passent par ce backend.
 | 2a | Socle : migrations (28 tables), modèles, rôles et permissions, auth Sanctum, prospects (doublons, pipeline, désinscription, effacement), catalogue, journal d'audit, démo, tests | ✅ livré |
 | 2b | CRM : relances (+ rappels planifiés), ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, notifications, export et suppression des données | ✅ livré |
 | 4 | Agent IA (Claude / OpenAI / compatible OpenAI), 11 outils, actions à confirmer, générateur de messages avec contrôle de conformité, qualification, recommandation produits, quotas et coûts, administration des fournisseurs | ✅ livré |
+| 5 | Application Flutter Android (dossier `mobile/`) | ✅ livré |
 | 6 | Espace admin Filament | à venir |
 
 ## Prérequis
