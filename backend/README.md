@@ -13,7 +13,7 @@ passent par ce backend.
 | --- | --- | --- |
 | 2a | Socle : migrations (28 tables), modèles, rôles et permissions, auth Sanctum, prospects (doublons, pipeline, désinscription, effacement), catalogue, journal d'audit, démo, tests | ✅ livré |
 | 2b | CRM : relances (+ rappels planifiés), ventes et clients, campagnes, messages et liens WhatsApp, dashboard, rapports, notifications, export et suppression des données | ✅ livré |
-| 4 | Agent IA (Claude / OpenAI), outils, confirmations, quotas | à venir |
+| 4 | Agent IA (Claude / OpenAI / compatible OpenAI), 11 outils, actions à confirmer, générateur de messages avec contrôle de conformité, qualification, recommandation produits, quotas et coûts, administration des fournisseurs | ✅ livré |
 | 6 | Espace admin Filament | à venir |
 
 ## Prérequis
@@ -38,6 +38,19 @@ php artisan schedule:work
 ```
 
 Hors production, `--seed` crée les comptes de test et 50 prospects fictifs.
+
+### Activer l'IA
+
+Le seeder crée les fournisseurs « Claude (Anthropic) » et « OpenAI » **sans clé**
+(et, hors production, un fournisseur « Démonstration » qui ne coûte rien).
+Deux façons de fournir une clé :
+
+1. Recommandé : dans l'administration (`PUT /api/v1/admin/ai-providers/{id}` avec
+   `api_key`, puis `POST …/test`). La clé est chiffrée en base avec `APP_KEY`.
+2. Ou `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` dans `.env` avant `php artisan db:seed --class=AiProviderSeeder`.
+
+Limites par défaut (modifiables dans `config/codyng.php` ou `app_settings`) :
+200 requêtes par jour et 20 $ par mois et par utilisateur.
 En production, seuls les rôles, permissions, sources et catégories sont créés.
 
 ### Comptes de test (hors production)

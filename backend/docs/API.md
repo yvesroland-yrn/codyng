@@ -15,7 +15,8 @@ Les listes sont paginées (`data`, `links`, `meta`).
 | 404 | Ressource introuvable |
 | 409 | Doublon : le contact existe déjà (`code: duplicate_prospect`, `duplicates: [...]`) |
 | 422 | Données invalides (`errors` par champ) |
-| 429 | Trop de requêtes / de tentatives de connexion |
+| 429 | Trop de requêtes / de tentatives de connexion ; quota IA atteint (`code: ai_quota_exceeded`) |
+| 502 / 503 | Service IA indisponible ou non configuré (`code: ai_error`, message en français) |
 
 ## Authentification
 
@@ -141,6 +142,62 @@ CODYNG n'envoie jamais de message : il prépare le texte et le lien WhatsApp, l'
 | GET | `/privacy/export` | Export JSON de toutes vos données |
 | DELETE | `/auth/me` | password, confirm — supprime le compte et les données commerciales |
 
+## Agent Codyng IA
+
+Permission `ai.use`. Les routes qui appellent le modèle sont limitées à 20 requêtes/min
+(`throttle:ai`) en plus des quotas (requêtes par jour, budget mensuel en dollars).
+Le fournisseur (Claude, OpenAI, compatible OpenAI ou Démonstration) est choisi par
+l'utilisateur parmi ceux que l'administrateur a activés ; les clés restent sur le serveur.
+
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/ai/providers` | Fournisseurs actifs + `selected_id` (aucune clé renvoyée) |
+| PUT | `/ai/provider` | `ai_provider_id` (null = fournisseur par défaut) |
+| GET | `/ai/usage` | Requêtes du jour / limite, coût du mois / budget |
+| GET | `/ai/conversations` | Vos conversations (privées : un administrateur n'y a pas accès) |
+| POST | `/ai/conversations` | `message` (optionnel) — crée la conversation et renvoie `messages` |
+| GET | `/ai/conversations/{id}` | Conversation avec ses messages |
+| DELETE | `/ai/conversations/{id}` | Supprime la conversation |
+| POST | `/ai/conversations/{id}/messages` | `message` — renvoie les messages créés (actions proposées + réponse) |
+| POST | `/ai/actions/{id}/confirm` | `input` (optionnel, version corrigée) — exécute l'action proposée |
+| POST | `/ai/actions/{id}/cancel` | Annule l'action, rien n'est modifié |
+| POST | `/ai/messages/generate` | `type`, `tone`, `prospect_id?`, `product_id?`, `context?`, `save?` (défaut true) |
+| POST | `/ai/prospects/{id}/qualify` | Suggestion d'intérêt et d'étape, **non appliquée** |
+| POST | `/ai/products/recommend` | `needs`, `prospect_id?` — au plus 3 produits du catalogue |
+
+Message de l'agent :
+
+```json
+{
+  "id": 42, "role": "assistant", "content": "Créer le prospect Yao (0707070707)",
+  "tools_used": [],
+  "action": {"tool": "create_prospect", "summary": "…", "input": {…}, "status": "pending", "result": null},
+  "created_at": "…"
+}
+```
+
+`action` est `null` pour un message ordinaire. Statuts : `pending`, `confirmed`, `cancelled`, `failed`.
+Une action déjà traitée renvoie 409.
+
+Outils de l'agent (selon les permissions) : `search_prospects`, `get_prospect`,
+`get_followups_due`, `search_products`, `get_dashboard_stats`, `list_campaigns`,
+`draft_message` (brouillon, jamais envoyé) ; soumis à confirmation : `create_prospect`,
+`update_prospect`, `schedule_reminder`, `create_campaign`.
+
+Le générateur renvoie `body`, `compliance_warnings` (formulations médicales ou promesses
+détectées : l'application doit les afficher) et `message` (brouillon enregistré).
+Un prospect « ne plus contacter » renvoie 422.
+
 ## Administration
 
 `GET /activity-logs` (permission `logs.view`) : filtres `action` (préfixe), `user_id`.
+
+Fournisseurs IA (permission `ai.configure`) :
+
+| Méthode | Route | Description |
+| --- | --- | --- |
+| GET | `/admin/ai-providers` | Liste (avec prix et budgets, sans clé) |
+| POST | `/admin/ai-providers` | `name`, `driver` (anthropic, openai, openai_compatible, fake), `model`, `api_key?`, `base_url?` (https, obligatoire pour openai_compatible), `is_active`, `is_default`, `input_price_per_mtok`, `output_price_per_mtok`, `monthly_budget_usd?` |
+| PUT | `/admin/ai-providers/{id}` | Mêmes champs ; `api_key` vide = clé conservée, `remove_api_key: true` pour l'effacer |
+| DELETE | `/admin/ai-providers/{id}` | Suppression |
+| POST | `/admin/ai-providers/{id}/test` | Test de connexion réel (`ok`, `reply` ou `message`) |

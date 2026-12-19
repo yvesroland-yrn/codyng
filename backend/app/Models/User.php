@@ -29,6 +29,7 @@ class User extends Authenticatable
         'is_active' => true,
         'locale' => 'fr',
         'timezone' => 'Africa/Abidjan',
+        'ai_provider_id' => null,
     ];
 
     protected function casts(): array

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             ReferenceDataSeeder::class,
             MessageTemplateSeeder::class,
+            AiProviderSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

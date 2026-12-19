@@ -96,7 +96,35 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::get('privacy/export', [V1\PrivacyController::class, 'export'])->name('privacy.export');
         Route::delete('auth/me', [V1\PrivacyController::class, 'deleteAccount'])->name('auth.delete');
 
+        // ---- Agent Codyng IA ---------------------------------------------
+        Route::middleware('can:ai.use')->prefix('ai')->name('ai.')->group(function () {
+            Route::get('providers', [V1\AiAssistController::class, 'providers'])->name('providers');
+            Route::put('provider', [V1\AiAssistController::class, 'selectProvider'])->name('provider.select');
+            Route::get('usage', [V1\AiAssistController::class, 'usage'])->name('usage');
+
+            Route::get('conversations', [V1\AgentController::class, 'index'])->name('conversations.index');
+            Route::get('conversations/{conversation}', [V1\AgentController::class, 'show'])->whereNumber('conversation')->name('conversations.show');
+            Route::delete('conversations/{conversation}', [V1\AgentController::class, 'destroy'])->whereNumber('conversation')->name('conversations.destroy');
+            Route::post('actions/{message}/cancel', [V1\AgentController::class, 'cancel'])->whereNumber('message')->name('actions.cancel');
+
+            // Appels au modèle : limite de débit dédiée.
+            Route::middleware('throttle:ai')->group(function () {
+                Route::post('conversations', [V1\AgentController::class, 'store'])->name('conversations.store');
+                Route::post('conversations/{conversation}/messages', [V1\AgentController::class, 'send'])->whereNumber('conversation')->name('conversations.messages.store');
+                Route::post('actions/{message}/confirm', [V1\AgentController::class, 'confirm'])->whereNumber('message')->name('actions.confirm');
+                Route::post('messages/generate', [V1\AiAssistController::class, 'generateMessage'])->name('messages.generate');
+                Route::post('prospects/{prospect}/qualify', [V1\AiAssistController::class, 'qualify'])->name('prospects.qualify');
+                Route::post('products/recommend', [V1\AiAssistController::class, 'recommend'])->name('products.recommend');
+            });
+        });
+
         // ---- Administration ---------------------------------------------
         Route::get('activity-logs', [V1\ActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::middleware('can:ai.configure')->prefix('admin')->name('admin.')->group(function () {
+            Route::apiResource('ai-providers', V1\Admin\AiProviderController::class)
+                ->parameters(['ai-providers' => 'provider'])->except('show');
+            Route::post('ai-providers/{provider}/test', [V1\Admin\AiProviderController::class, 'test'])
+                ->middleware('throttle:ai')->name('ai-providers.test');
+        });
     });
 });
