@@ -43,6 +43,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Met en cache les dépendances Gradle entre deux constructions
+      # (Maven Central renvoie parfois « 429 Too Many Requests »).
+      - uses: gradle/actions/setup-gradle@v4
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -55,7 +59,13 @@ jobs:
       # Sans clé de signature (android/key.properties absent), l'APK est signé
       # avec la clé de débogage : installable, mais pas publiable sur le Play Store.
       - name: Construire l'APK
-        run: flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL" && exit 0
+            echo "Échec de la tentative $attempt, nouvel essai dans $((attempt * 60)) s…"
+            sleep $((attempt * 60))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
