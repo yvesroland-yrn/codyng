@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\Role;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable, SoftDeletes;
@@ -92,6 +94,30 @@ class User extends Authenticatable
     public function deviceTokens(): HasMany
     {
         return $this->hasMany(DeviceToken::class);
+    }
+
+    // ---- Administration web ----------------------------------------------
+
+    /** Rôles autorisés à ouvrir l'espace d'administration web. */
+    public const PANEL_ROLES = [Role::SuperAdmin, Role::Admin, Role::SalesManager];
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->is_active
+            && $this->hasAnyRole(array_map(fn (Role $r) => $r->value, self::PANEL_ROLES));
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(Role::SuperAdmin->value);
+    }
+
+    /** Rôle principal (un seul rôle par compte dans CODYNG). */
+    public function primaryRole(): ?Role
+    {
+        $name = $this->roles->first()?->name;
+
+        return $name ? Role::tryFrom($name) : null;
     }
 
     // ---- Cloisonnement des données --------------------------------------

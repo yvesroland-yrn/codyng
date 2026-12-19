@@ -254,7 +254,7 @@ class AiAgentTest extends TestCase
     public function test_generate_message_saves_draft_with_compliance_warnings(): void
     {
         $user = $this->actingAsRole();
-        $p = Prospect::factory()->for($user)->create();
+        $p = Prospect::factory()->for($user)->create(['stage' => 'interested']);
         FakeProvider::queue([new AiResponse('Bonjour, ce gel guérit le diabète à 100 % !')]);
 
         $this->postJson('/api/v1/ai/messages/generate', ['prospect_id' => $p->id, 'type' => 'first_contact', 'tone' => 'friendly'])

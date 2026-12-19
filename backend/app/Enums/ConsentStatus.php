@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Consentement du prospect à être contacté.
  */
-enum ConsentStatus: string
+enum ConsentStatus: string implements HasLabel
 {
     case Unknown = 'unknown';
     case Granted = 'granted';
@@ -15,9 +17,9 @@ enum ConsentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Unknown => "Non renseigné",
-            self::Granted => "Accordé",
-            self::Refused => "Refusé",
+            self::Unknown => 'Non renseigné',
+            self::Granted => 'Accordé',
+            self::Refused => 'Refusé',
         };
     }
 
@@ -25,5 +27,11 @@ enum ConsentStatus: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

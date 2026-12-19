@@ -31,6 +31,16 @@ class AiProvider extends Model
         ];
     }
 
+    /** Un seul fournisseur par défaut à la fois. */
+    protected static function booted(): void
+    {
+        static::saved(function (AiProvider $provider) {
+            if ($provider->is_default) {
+                static::whereKeyNot($provider->id)->where('is_default', true)->update(['is_default' => false]);
+            }
+        });
+    }
+
     public function usageLogs(): HasMany
     {
         return $this->hasMany(AiUsageLog::class);

@@ -10,7 +10,6 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -45,7 +44,6 @@ class ProductController extends Controller
     {
         $this->authorize('create', Product::class);
         $product = new Product($request->safe()->except('image'));
-        $product->slug = $this->uniqueSlug($product->name);
         $this->storeImage($request, $product);
         $product->last_verified_at = now();
         $product->save();
@@ -58,9 +56,6 @@ class ProductController extends Controller
     {
         $this->authorize('update', $product);
         $product->fill($request->safe()->except('image'));
-        if ($product->isDirty('name')) {
-            $product->slug = $this->uniqueSlug($product->name, $product->id);
-        }
         $this->storeImage($request, $product);
         $product->last_verified_at = now();
         $product->save();
@@ -83,17 +78,5 @@ class ProductController extends Controller
         if ($request->hasFile('image')) {
             $product->image_path = $request->file('image')->store('products', 'public');
         }
-    }
-
-    private function uniqueSlug(string $name, ?int $ignoreId = null): string
-    {
-        $base = Str::slug($name);
-        $slug = $base;
-        $i = 2;
-        while (Product::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
-            $slug = $base.'-'.$i++;
-        }
-
-        return $slug;
     }
 }

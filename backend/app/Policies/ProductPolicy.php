@@ -31,4 +31,40 @@ class ProductPolicy
     {
         return $user->can('catalog.manage');
     }
+
+    public function deleteAny(User $user): bool
+    {
+        return $user->can('catalog.manage');
+    }
+
+    public function restore(User $user, Product $product): bool
+    {
+        return $user->can('catalog.manage');
+    }
+
+    public function restoreAny(User $user): bool
+    {
+        return $user->can('catalog.manage');
+    }
+
+    /** Les produits liés à des ventes ne sont jamais effacés définitivement. */
+    public function forceDelete(User $user, Product $product): bool
+    {
+        return false;
+    }
+
+    public function forceDeleteAny(User $user): bool
+    {
+        return false;
+    }
+
+    public function replicate(User $user, Product $product): bool
+    {
+        return false;
+    }
+
+    public function reorder(User $user): bool
+    {
+        return false;
+    }
 }

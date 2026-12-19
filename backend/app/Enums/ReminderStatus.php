@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Statut d'une relance.
  */
-enum ReminderStatus: string
+enum ReminderStatus: string implements HasLabel
 {
     case Pending = 'pending';
     case Done = 'done';
@@ -16,10 +18,10 @@ enum ReminderStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => "En attente",
-            self::Done => "Effectuée",
-            self::Cancelled => "Annulée",
-            self::Suspended => "Suspendue",
+            self::Pending => 'En attente',
+            self::Done => 'Effectuée',
+            self::Cancelled => 'Annulée',
+            self::Suspended => 'Suspendue',
         };
     }
 
@@ -27,5 +29,11 @@ enum ReminderStatus: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

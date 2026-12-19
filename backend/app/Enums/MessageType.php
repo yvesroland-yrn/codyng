@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Types de messages commerciaux.
  */
-enum MessageType: string
+enum MessageType: string implements HasLabel
 {
     case FirstContact = 'first_contact';
     case ProductPresentation = 'product_presentation';
@@ -21,15 +23,15 @@ enum MessageType: string
     public function label(): string
     {
         return match ($this) {
-            self::FirstContact => "Premier contact",
+            self::FirstContact => 'Premier contact',
             self::ProductPresentation => "Présentation d'un produit",
-            self::CommercialOffer => "Proposition commerciale",
-            self::FollowUpAfterContact => "Relance après premier contact",
-            self::FollowUpNoReply => "Relance après absence de réponse",
-            self::ThankYou => "Remerciement après achat",
-            self::Loyalty => "Fidélisation",
-            self::ReferralRequest => "Demande de recommandation",
-            self::PresentationInvite => "Invitation à une présentation",
+            self::CommercialOffer => 'Proposition commerciale',
+            self::FollowUpAfterContact => 'Relance après premier contact',
+            self::FollowUpNoReply => 'Relance après absence de réponse',
+            self::ThankYou => 'Remerciement après achat',
+            self::Loyalty => 'Fidélisation',
+            self::ReferralRequest => 'Demande de recommandation',
+            self::PresentationInvite => 'Invitation à une présentation',
         };
     }
 
@@ -37,5 +39,11 @@ enum MessageType: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

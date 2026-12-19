@@ -34,12 +34,7 @@ class AiProviderController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $this->validated($request);
-        $provider = DB::transaction(function () use ($data) {
-            $provider = AiProvider::create($data);
-            $this->syncDefault($provider);
-
-            return $provider;
-        });
+        $provider = DB::transaction(fn () => AiProvider::create($data));
         $this->logger->log('ai_provider.created', $provider, ['name' => $provider->name]);
 
         return (new AiProviderResource($provider))->response()->setStatusCode(201);
@@ -56,10 +51,7 @@ class AiProviderController extends Controller
             $data['api_key'] = null;
         }
 
-        DB::transaction(function () use ($provider, $data) {
-            $provider->update($data);
-            $this->syncDefault($provider);
-        });
+        DB::transaction(fn () => $provider->update($data));
         $this->logger->log('ai_provider.updated', $provider, ['fields' => array_keys(array_diff_key($data, ['api_key' => 1]))]);
 
         return new AiProviderResource($provider->refresh());
@@ -106,12 +98,5 @@ class AiProviderController extends Controller
             'output_price_per_mtok' => ['sometimes', 'numeric', 'min:0'],
             'monthly_budget_usd' => ['nullable', 'numeric', 'min:0'],
         ]);
-    }
-
-    private function syncDefault(AiProvider $provider): void
-    {
-        if ($provider->is_default) {
-            AiProvider::whereKeyNot($provider->id)->where('is_default', true)->update(['is_default' => false]);
-        }
     }
 }

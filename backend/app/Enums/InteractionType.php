@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Type d'interaction commerciale.
  */
-enum InteractionType: string
+enum InteractionType: string implements HasLabel
 {
     case Call = 'call';
     case Whatsapp = 'whatsapp';
@@ -20,14 +22,14 @@ enum InteractionType: string
     public function label(): string
     {
         return match ($this) {
-            self::Call => "Appel",
-            self::Whatsapp => "WhatsApp",
-            self::Email => "E-mail",
-            self::Sms => "SMS",
-            self::Meeting => "Rendez-vous",
+            self::Call => 'Appel',
+            self::Whatsapp => 'WhatsApp',
+            self::Email => 'E-mail',
+            self::Sms => 'SMS',
+            self::Meeting => 'Rendez-vous',
             self::StageChange => "Changement d'étape",
-            self::MessagePrepared => "Message préparé",
-            self::Other => "Autre",
+            self::MessagePrepared => 'Message préparé',
+            self::Other => 'Autre',
         };
     }
 
@@ -35,5 +37,11 @@ enum InteractionType: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

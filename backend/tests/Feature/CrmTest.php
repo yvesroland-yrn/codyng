@@ -168,7 +168,7 @@ class CrmTest extends TestCase
     {
         $this->seed(MessageTemplateSeeder::class);
         $user = $this->actingAsRole(Role::User, ['name' => 'Aya Koné']);
-        $prospect = Prospect::factory()->for($user)->create(['first_name' => 'Adjoua', 'city' => 'Bouaké', 'phone' => '0707123456', 'phone_normalized' => '+2250707123456', 'last_contacted_at' => null]);
+        $prospect = Prospect::factory()->for($user)->create(['first_name' => 'Adjoua', 'city' => 'Bouaké', 'phone' => '0707123456', 'phone_normalized' => '+2250707123456', 'stage' => 'interested', 'last_contacted_at' => null]);
         $template = \App\Models\MessageTemplate::where('type', 'first_contact')->first();
 
         $body = $this->postJson('/api/v1/messages/render-template', ['template_id' => $template->id, 'prospect_id' => $prospect->id])

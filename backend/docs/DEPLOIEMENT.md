@@ -36,9 +36,17 @@ Vercel exécute PHP en fonctions « serverless » via le runtime communautaire
    # .env pointant vers la base distante, APP_ENV=production
    php artisan migrate --force
    php artisan db:seed --force   # rôles, permissions, sources, catégories (pas de démo en production)
+   php artisan codyng:create-super-admin vous@exemple.ci --name="Votre nom"
    ```
-6. Vérifiez : `GET https://<projet>.vercel.app/up` répond 200, puis
-   `POST /api/v1/auth/register`.
+6. Vérifiez : `GET https://<projet>.vercel.app/up` répond 200, puis connectez-vous
+   sur `https://<projet>.vercel.app/admin` avec le super administrateur.
+
+Les fichiers CSS/JS de l'administration (`public/css|js|fonts/filament`) sont
+versionnés et servis directement par Vercel (voir `routes` dans `vercel.json`).
+Après une mise à jour de Filament, lancez `php artisan filament:assets` et commitez-les.
+Sur Vercel, le disque est éphémère : les images de produits téléversées doivent
+aller sur un stockage externe (S3 ou compatible, `FILESYSTEM_DISK=s3`) ; un VPS
+n'a pas cette limite.
 
 Les clés API IA ne se mettent jamais dans `vercel.json` ni dans le dépôt :
 uniquement dans les variables d'environnement Vercel ou l'espace administrateur.

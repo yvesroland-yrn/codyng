@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Statut d'un message préparé (jamais envoyé automatiquement).
  */
-enum MessageStatus: string
+enum MessageStatus: string implements HasLabel
 {
     case Draft = 'draft';
     case Copied = 'copied';
@@ -16,10 +18,10 @@ enum MessageStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => "Brouillon",
-            self::Copied => "Copié",
-            self::OpenedWhatsapp => "Ouvert dans WhatsApp",
-            self::SentConfirmed => "Envoi confirmé",
+            self::Draft => 'Brouillon',
+            self::Copied => 'Copié',
+            self::OpenedWhatsapp => 'Ouvert dans WhatsApp',
+            self::SentConfirmed => 'Envoi confirmé',
         };
     }
 
@@ -27,5 +29,11 @@ enum MessageStatus: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

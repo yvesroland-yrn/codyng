@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Niveau d'intérêt d'un prospect (qualification).
  */
-enum InterestLevel: string
+enum InterestLevel: string implements HasLabel
 {
     case VeryInterested = 'very_interested';
     case Interested = 'interested';
@@ -17,11 +19,11 @@ enum InterestLevel: string
     public function label(): string
     {
         return match ($this) {
-            self::VeryInterested => "Très intéressé",
-            self::Interested => "Intéressé",
-            self::ToConvince => "À convaincre",
-            self::ToRecontact => "À recontacter",
-            self::NotInterested => "Non intéressé",
+            self::VeryInterested => 'Très intéressé',
+            self::Interested => 'Intéressé',
+            self::ToConvince => 'À convaincre',
+            self::ToRecontact => 'À recontacter',
+            self::NotInterested => 'Non intéressé',
         };
     }
 
@@ -29,5 +31,11 @@ enum InterestLevel: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

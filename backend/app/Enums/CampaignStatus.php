@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Statut d'une campagne.
  */
-enum CampaignStatus: string
+enum CampaignStatus: string implements HasLabel
 {
     case Draft = 'draft';
     case Active = 'active';
@@ -16,10 +18,10 @@ enum CampaignStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => "Brouillon",
-            self::Active => "Active",
-            self::Paused => "En pause",
-            self::Completed => "Terminée",
+            self::Draft => 'Brouillon',
+            self::Active => 'Active',
+            self::Paused => 'En pause',
+            self::Completed => 'Terminée',
         };
     }
 
@@ -27,5 +29,11 @@ enum CampaignStatus: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

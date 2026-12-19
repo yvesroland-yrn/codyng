@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Étapes du pipeline commercial (CRM Kanban).
  */
-enum ProspectStage: string
+enum ProspectStage: string implements HasLabel
 {
     case New = 'new';
     case Identified = 'identified';
@@ -21,15 +23,15 @@ enum ProspectStage: string
     public function label(): string
     {
         return match ($this) {
-            self::New => "Nouveau prospect",
-            self::Identified => "Prospect identifié",
-            self::FirstContact => "Premier contact effectué",
-            self::Interested => "Intéressé",
-            self::Presentation => "Présentation du produit",
-            self::Negotiation => "Négociation",
-            self::Won => "Vente réalisée",
-            self::Loyal => "Client fidélisé",
-            self::Lost => "Prospect perdu",
+            self::New => 'Nouveau prospect',
+            self::Identified => 'Prospect identifié',
+            self::FirstContact => 'Premier contact effectué',
+            self::Interested => 'Intéressé',
+            self::Presentation => 'Présentation du produit',
+            self::Negotiation => 'Négociation',
+            self::Won => 'Vente réalisée',
+            self::Loyal => 'Client fidélisé',
+            self::Lost => 'Prospect perdu',
         };
     }
 
@@ -37,5 +39,11 @@ enum ProspectStage: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

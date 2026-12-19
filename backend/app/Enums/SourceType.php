@@ -2,10 +2,12 @@
 
 namespace App\Enums;
 
+use Filament\Support\Contracts\HasLabel;
+
 /**
  * Origine d'un prospect.
  */
-enum SourceType: string
+enum SourceType: string implements HasLabel
 {
     case Manual = 'manual';
     case Import = 'import';
@@ -18,12 +20,12 @@ enum SourceType: string
     public function label(): string
     {
         return match ($this) {
-            self::Manual => "Saisie manuelle",
-            self::Import => "Import Excel/CSV",
-            self::Form => "Formulaire",
-            self::Campaign => "Campagne publicitaire",
-            self::Referral => "Recommandation",
-            self::Public => "Source publique autorisée",
+            self::Manual => 'Saisie manuelle',
+            self::Import => 'Import Excel/CSV',
+            self::Form => 'Formulaire',
+            self::Campaign => 'Campagne publicitaire',
+            self::Referral => 'Recommandation',
+            self::Public => 'Source publique autorisée',
         };
     }
 
@@ -31,5 +33,11 @@ enum SourceType: string
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
+    }
+
+    /** Libellé utilisé par l'administration web (Filament). */
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }

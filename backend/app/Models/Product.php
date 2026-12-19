@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * Produit du catalogue FOREVER. Seules les informations officielles
@@ -33,6 +34,28 @@ class Product extends Model
             'selling_points' => 'array',
             'last_verified_at' => 'datetime',
         ];
+    }
+
+    /** Le slug suit le nom et reste unique (produits retirés compris). */
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product) {
+            if (blank($product->slug) || $product->isDirty('name')) {
+                $product->slug = static::uniqueSlug($product->name, $product->id);
+            }
+        });
+    }
+
+    public static function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'produit';
+        $slug = $base;
+        $i = 2;
+        while (static::withTrashed()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
     }
 
     public function category(): BelongsTo
