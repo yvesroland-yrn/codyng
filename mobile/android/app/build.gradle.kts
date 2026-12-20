@@ -15,7 +15,8 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "ci.codyng.codyng"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications et androidx.core 1.19 exigent Android 37 pour compiler.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
