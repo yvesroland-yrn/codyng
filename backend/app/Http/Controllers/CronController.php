@@ -35,7 +35,7 @@ class CronController extends Controller
 
         try {
             $results = [];
-            foreach (['codyng:notify-due-reminders'] as $command) {
+            foreach (['codyng:notify-due-reminders', 'codyng:sync-inbox'] as $command) {
                 $code = Artisan::call($command);
                 $results[$command] = ['exit_code' => $code, 'output' => trim(Artisan::output())];
             }

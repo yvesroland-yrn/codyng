@@ -7,6 +7,7 @@ use App\Filament\Widgets\AiUsageStats;
 use App\Filament\Widgets\CommercialStats;
 use App\Filament\Widgets\PipelineChart;
 use App\Filament\Widgets\SalesChart;
+use App\Http\Controllers\InboxSyncController;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -22,6 +23,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -52,6 +54,7 @@ class AdminPanelProvider extends PanelProvider
             ->strictAuthorization()
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
+                NavigationGroup::make('Agent client'),
                 NavigationGroup::make('Commercial'),
                 NavigationGroup::make('Catalogue'),
                 NavigationGroup::make('Intelligence artificielle'),
@@ -80,6 +83,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->authenticatedRoutes(fn () => Route::post('inbox/sync', InboxSyncController::class)->name('inbox.sync'))
             ->authMiddleware([
                 Authenticate::class,
             ]);

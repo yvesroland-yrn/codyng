@@ -92,9 +92,9 @@ class Product extends Model
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
 
         return $query->where(fn (Builder $q) => $q
-            ->where('name', 'like', $like)
-            ->orWhere('reference', 'like', $like)
-            ->orWhere('description', 'like', $like)
-            ->orWhere('selling_points', 'like', $like));
+            ->whereLike('name', $like)
+            ->orWhereLike('reference', $like)
+            ->orWhereLike('description', $like)
+            ->orWhereLike('selling_points', $like));
     }
 }

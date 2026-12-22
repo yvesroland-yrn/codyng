@@ -81,9 +81,14 @@ La clé est chiffrée en base et n'est jamais réaffichée. Ne l'envoyez jamais
 par message ; si c'est arrivé, révoquez-la chez le fournisseur et créez-en une
 nouvelle.
 
+## Étape 3 bis – Brancher Telegram, WhatsApp et l'e-mail
+
+Voir [AGENT-CLIENT.md](AGENT-CLIENT.md).
+
 ## Étape 4 – Relances plus fréquentes (facultatif, cron-job.org)
 
-Sans cette étape, Vercel traite les relances une fois par jour (6 h UTC).
+Sans cette étape, Vercel traite les relances une fois par jour (6 h UTC), et les
+e-mails ne sont relevés que lorsque la boîte de réception est ouverte.
 
 1. Créez un compte gratuit sur cron-job.org → **Create cronjob**.
 2. **URL** : `https://<projet>.vercel.app/api/cron/run`

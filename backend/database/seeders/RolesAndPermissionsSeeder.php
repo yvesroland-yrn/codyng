@@ -17,12 +17,13 @@ class RolesAndPermissionsSeeder extends Seeder
     /** Permission => description. */
     public const PERMISSIONS = [
         'prospects.manage' => 'Gérer ses prospects, notes, interactions et relances',
-        'prospects.view_team' => "Voir les prospects de son équipe",
+        'prospects.view_team' => 'Voir les prospects de son équipe',
         'sales.manage' => 'Enregistrer des ventes et des clients',
         'campaigns.manage' => 'Créer et suivre des campagnes',
         'ai.use' => "Utiliser l'agent Codyng IA",
-        'reports.view_team' => "Voir les rapports de son équipe",
+        'reports.view_team' => 'Voir les rapports de son équipe',
         'reports.view_global' => 'Voir les statistiques globales',
+        'inbox.manage' => 'Répondre aux clients et suivre leurs commandes et rendez-vous',
         'catalog.manage' => 'Administrer le catalogue et les catégories',
         'users.manage' => 'Gérer les utilisateurs',
         'roles.manage' => 'Gérer les rôles et permissions',
@@ -36,12 +37,12 @@ class RolesAndPermissionsSeeder extends Seeder
         'super_admin' => ['*'],
         'admin' => [
             'prospects.manage', 'prospects.view_team', 'sales.manage', 'campaigns.manage', 'ai.use',
-            'reports.view_team', 'reports.view_global', 'catalog.manage', 'users.manage',
+            'reports.view_team', 'reports.view_global', 'inbox.manage', 'catalog.manage', 'users.manage',
             'ai.configure', 'logs.view', 'settings.manage', 'backups.manage',
         ],
         'sales_manager' => [
             'prospects.manage', 'prospects.view_team', 'sales.manage', 'campaigns.manage', 'ai.use',
-            'reports.view_team',
+            'reports.view_team', 'inbox.manage',
         ],
         'sales_rep' => ['prospects.manage', 'sales.manage', 'campaigns.manage', 'ai.use'],
         'user' => ['prospects.manage', 'sales.manage', 'campaigns.manage', 'ai.use'],

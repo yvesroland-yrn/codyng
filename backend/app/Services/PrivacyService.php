@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\CustomerOrder;
+use App\Models\InboxChannel;
+use App\Models\InboxConversation;
 use App\Models\Message;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +31,8 @@ class PrivacyService
             'sales' => $user->sales()->with('items')->get()->toArray(),
             'campaigns' => $user->campaigns()->withTrashed()->with('products:id,name')->get()->toArray(),
             'messages' => Message::where('user_id', $user->id)->get()->toArray(),
+            'inbox_conversations' => InboxConversation::where('user_id', $user->id)->with('messages')->get()->toArray(),
+            'customer_orders' => CustomerOrder::where('user_id', $user->id)->with('items')->get()->toArray(),
             'ai_conversations' => $user->aiConversations()->with('messages')->get()->toArray(),
         ];
     }
@@ -41,6 +46,9 @@ class PrivacyService
         DB::transaction(function () use ($user) {
             $this->logger->log('privacy.account_deleted', $user, [], $user);
             $user->tokens()->delete();
+            // Débranche les canaux clients et efface leurs conversations.
+            CustomerOrder::where('user_id', $user->id)->delete();
+            InboxChannel::where('user_id', $user->id)->delete();
             $user->deviceTokens()->delete();
             $user->prospects()->withTrashed()->get()->each->forceDelete();
             $user->aiConversations()->delete();

@@ -16,6 +16,11 @@ return [
         ],
         'daily_requests_per_user' => (int) env('CODYNG_AI_DAILY_REQUESTS', 200),
         'monthly_budget_usd_per_user' => (float) env('CODYNG_AI_MONTHLY_BUDGET_USD', 20),
+        // Agent client (Telegram, WhatsApp) : compteur séparé, pour que l'affluence
+        // de clients ne prive pas le responsable de son propre assistant.
+        'customer_daily_requests_per_user' => (int) env('CODYNG_CUSTOMER_AI_DAILY_REQUESTS', 600),
+        // Réponses automatiques par client et par jour ; au-delà, un conseiller prend le relais.
+        'customer_daily_replies_per_conversation' => (int) env('CODYNG_CUSTOMER_DAILY_REPLIES', 40),
         // Nombre maximal d'appels d'outils par message utilisateur.
         'max_tool_rounds' => 8,
     ],
@@ -24,6 +29,7 @@ return [
         'cloud_enabled' => (bool) env('WHATSAPP_CLOUD_ENABLED', false),
         'cloud_token' => env('WHATSAPP_CLOUD_TOKEN'),
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v23.0'),
     ],
 
     // Disque des images produits : « public » (serveur classique) ou « s3 »

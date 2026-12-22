@@ -8,3 +8,4 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 Schedule::command('codyng:notify-due-reminders')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('codyng:sync-inbox')->everyFiveMinutes()->withoutOverlapping();
