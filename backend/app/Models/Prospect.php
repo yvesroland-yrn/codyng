@@ -134,11 +134,11 @@ class Prospect extends Model
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
 
         return $query->where(fn (Builder $q) => $q
-            ->where('first_name', 'like', $like)
-            ->orWhere('last_name', 'like', $like)
-            ->orWhere('phone', 'like', $like)
-            ->orWhere('email', 'like', $like)
-            ->orWhere('city', 'like', $like)
-            ->orWhere('profession', 'like', $like));
+            ->whereLike('first_name', $like)
+            ->orWhereLike('last_name', $like)
+            ->orWhereLike('phone', $like)
+            ->orWhereLike('email', $like)
+            ->orWhereLike('city', $like)
+            ->orWhereLike('profession', $like));
     }
 }

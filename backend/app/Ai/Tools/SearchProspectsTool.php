@@ -54,8 +54,8 @@ class SearchProspectsTool extends AgentTool
             ->search($input['query'] ?? null)
             ->when($input['stage'] ?? null, fn ($q, $v) => $q->where('stage', $v))
             ->when($input['interest_level'] ?? null, fn ($q, $v) => $q->where('interest_level', $v))
-            ->when($input['city'] ?? null, fn ($q, $v) => $q->where('city', 'like', $v))
-            ->when($input['interest'] ?? null, fn ($q, $v) => $q->where('interests', 'like', '%'.$v.'%'))
+            ->when($input['city'] ?? null, fn ($q, $v) => $q->whereLike('city', $v))
+            ->when($input['interest'] ?? null, fn ($q, $v) => $q->whereLike('interests', '%'.$v.'%'))
             ->when($input['never_contacted'] ?? false, fn ($q) => $q->whereNull('last_contacted_at'))
             ->when($input['contactable_only'] ?? false, fn ($q) => $q->contactable());
 

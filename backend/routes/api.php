@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1;
 use App\Http\Controllers\CronController;
+use App\Http\Controllers\InboxWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -128,6 +129,13 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->middleware('throttle:ai')->name('ai-providers.test');
         });
     });
+});
+
+// Messages des clients (Telegram, WhatsApp) : authentifiés par le secret propre à chaque canal.
+Route::prefix('webhooks')->name('webhooks.')->middleware('throttle:webhooks')->group(function () {
+    Route::post('telegram/{channel}', [InboxWebhookController::class, 'telegram'])->whereUuid('channel')->name('telegram');
+    Route::get('whatsapp/{channel}', [InboxWebhookController::class, 'verifyWhatsapp'])->whereUuid('channel')->name('whatsapp.verify');
+    Route::post('whatsapp/{channel}', [InboxWebhookController::class, 'whatsapp'])->whereUuid('channel')->name('whatsapp');
 });
 
 // Tâches planifiées appelées par un service de cron externe (voir docs/DEPLOIEMENT.md).

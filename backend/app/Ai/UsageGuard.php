@@ -2,6 +2,7 @@
 
 namespace App\Ai;
 
+use App\Ai\Customer\CustomerAgent;
 use App\Ai\Exceptions\AiQuotaExceededException;
 use App\Models\AiProvider;
 use App\Models\AiUsageLog;
@@ -15,10 +16,14 @@ use App\Models\User;
  */
 class UsageGuard
 {
-    public function assertCanUse(User $user, AiProvider $provider): void
+    public function assertCanUse(User $user, AiProvider $provider, string $feature = 'chat'): void
     {
-        $daily = (int) AppSetting::getValue('ai.daily_requests_per_user', config('codyng.ai.daily_requests_per_user'), $user->id);
-        $today = AiUsageLog::where('user_id', $user->id)->where('created_at', '>=', today())->count();
+        // Les réponses aux clients ont leur propre compteur quotidien.
+        $customer = $feature === CustomerAgent::FEATURE;
+        $key = $customer ? 'customer_daily_requests_per_user' : 'daily_requests_per_user';
+        $daily = (int) AppSetting::getValue("ai.{$key}", config("codyng.ai.{$key}"), $user->id);
+        $today = AiUsageLog::where('user_id', $user->id)->where('created_at', '>=', today())
+            ->where('feature', $customer ? '=' : '!=', CustomerAgent::FEATURE)->count();
         if ($daily > 0 && $today >= $daily) {
             throw new AiQuotaExceededException("Limite quotidienne de {$daily} demandes à l'IA atteinte. Elle se réinitialise demain.");
         }
@@ -45,7 +50,8 @@ class UsageGuard
         $month = AiUsageLog::where('user_id', $user->id)->where('created_at', '>=', now()->startOfMonth());
 
         return [
-            'requests_today' => AiUsageLog::where('user_id', $user->id)->where('created_at', '>=', today())->count(),
+            'requests_today' => AiUsageLog::where('user_id', $user->id)->where('created_at', '>=', today())
+                ->where('feature', '!=', CustomerAgent::FEATURE)->count(),
             'daily_limit' => (int) AppSetting::getValue('ai.daily_requests_per_user', config('codyng.ai.daily_requests_per_user'), $user->id),
             'requests_month' => (clone $month)->count(),
             'cost_month_usd' => round((float) (clone $month)->sum('cost_usd'), 4),

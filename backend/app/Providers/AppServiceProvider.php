@@ -41,6 +41,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
 
+        // Les plateformes appellent depuis des adresses partagées : limite par canal.
+        RateLimiter::for('webhooks', fn (Request $request) => Limit::perMinute(600)
+            ->by((string) $request->route('channel')));
+
         // Appels IA : coûteux, donc plus limités.
         RateLimiter::for('ai', fn (Request $request) => Limit::perMinute(20)
             ->by($request->user()?->id ?: $request->ip()));

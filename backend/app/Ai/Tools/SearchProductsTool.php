@@ -39,7 +39,7 @@ class SearchProductsTool extends AgentTool
     {
         $items = Product::with('category')->available()
             ->search($input['query'] ?? null)
-            ->when($input['category'] ?? null, fn ($q, $c) => $q->whereHas('category', fn ($q) => $q->where('name', 'like', "%{$c}%")))
+            ->when($input['category'] ?? null, fn ($q, $c) => $q->whereHas('category', fn ($q) => $q->whereLike('name', "%{$c}%")))
             ->orderBy('name')->limit($input['limit'] ?? 20)->get();
 
         return [

@@ -63,7 +63,7 @@ class AiGateway
     public function chat(User $user, AiRequest $request, ?AiProvider $provider = null): AiResponse
     {
         $provider ??= $this->providerFor($user);
-        $this->guard->assertCanUse($user, $provider);
+        $this->guard->assertCanUse($user, $provider, $request->feature);
 
         $started = microtime(true);
         try {
